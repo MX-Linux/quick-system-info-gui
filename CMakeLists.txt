@@ -69,3 +69,13 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS debian/changelog)
 execute_process(COMMAND gzip -nc "${CMAKE_CURRENT_SOURCE_DIR}/debian/changelog"
     OUTPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/changelog.gz" COMMAND_ERROR_IS_FATAL ANY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/changelog.gz" DESTINATION share/doc/${PROJECT_NAME})
+
+option(BUILD_TESTING "Test staged installations" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME installed_helper_paths
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/installed_helper_paths.py"
+                "${CMAKE_COMMAND}" "${CMAKE_CURRENT_BINARY_DIR}" "$<CONFIG>")
+    set_tests_properties(installed_helper_paths PROPERTIES TIMEOUT 30)
+endif()
