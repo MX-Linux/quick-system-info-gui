@@ -56,8 +56,12 @@ void displayAboutMsgBox(const QString &title, const QString &message, const QStr
         text->setReadOnly(true);
         QProcess proc;
         proc.start(QStringLiteral("zcat"), {appPath("share/doc/quick-system-info-gui/changelog.gz")}, QIODevice::ReadOnly);
-        proc.waitForFinished();
-        text->setText(proc.readAllStandardOutput());
+        if (proc.waitForStarted(3000) && proc.waitForFinished(30000)
+            && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0) {
+            text->setText(proc.readAllStandardOutput());
+        } else {
+            text->setPlainText(QObject::tr("Could not load changelog."));
+        }
 
         auto *btnClose = new QPushButton(QObject::tr("&Close"), changelog);
         btnClose->setIcon(QIcon::fromTheme(QStringLiteral("window-close")));
