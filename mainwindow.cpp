@@ -168,10 +168,10 @@ void MainWindow::lockGUI(bool lock) noexcept
     if (ui->listInfo->isEnabled() == lock) {
         ui->listInfo->setDisabled(lock);
         ui->textSysInfo->setDisabled(lock);
-        ui->pushSave->setDisabled(lock);
         ui->pushSaveText->setDisabled(lock);
         ui->pushForumCopy->setDisabled(lock);
         ui->tabWidget->setDisabled(lock);
+        listInfo_itemChanged();
         if (lock) QApplication::setOverrideCursor(Qt::WaitCursor);
         else {
             ui->listInfo->setFocus();
@@ -250,6 +250,8 @@ void MainWindow::pushSaveText_clicked() noexcept
 }
 void MainWindow::pushSave_clicked() noexcept
 {
+    if (checkedReportCount() == 0) return;
+
     QFileDialog dialog(this, tr("Save System Information"));
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     const QString zipFilter = tr("ZIP archive (*.zip)");
@@ -519,7 +521,7 @@ void MainWindow::listInfo_itemSelectionChanged() noexcept
     lockGUI(false);
 }
 
-void MainWindow::listInfo_itemChanged() noexcept
+int MainWindow::checkedReportCount() const noexcept
 {
     int nchecked = 0;
     for(int row = 0; row < ui->listInfo->count(); ++row) {
@@ -527,12 +529,20 @@ void MainWindow::listInfo_itemChanged() noexcept
             ++nchecked;
         }
     }
+    return nchecked;
+}
+
+void MainWindow::listInfo_itemChanged() noexcept
+{
+    const int nchecked = checkedReportCount();
+    const bool canSave = ui->listInfo->isEnabled() && nchecked > 0;
     const QString ctltext = tr("&Save (×%1)...").arg(nchecked);
-    ui->pushSave->setEnabled(nchecked > 0);
+    ui->pushSave->setEnabled(canSave);
     ui->pushSave->setText(ctltext);
-    assert(actionSave != nullptr);
-    actionSave->setEnabled(nchecked > 0);
-    actionSave->setText(ctltext);
+    if (actionSave) {
+        actionSave->setEnabled(canSave);
+        actionSave->setText(ctltext);
+    }
 }
 
 // List checkbox selection presets

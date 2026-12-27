@@ -69,6 +69,7 @@ private:
     QByteArray readReport(int row) noexcept(false);
     int runLogHelper(QStringList args, QByteArray *output) noexcept;
     void buildInfoList() noexcept;
+    int checkedReportCount() const noexcept;
     void listSelectAll() noexcept;
     void listSelectDefault() noexcept;
     void showFindDialog() noexcept;
